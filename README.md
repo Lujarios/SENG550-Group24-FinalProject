@@ -28,7 +28,7 @@ docs/                    course requirements, plan, notes on the original setup
 
 ## Setup
 
-Requires Python 3.11+ and a local PostgreSQL server.
+Requires Python 3.10+ and a local PostgreSQL server.
 
 ```bash
 python -m venv .venv

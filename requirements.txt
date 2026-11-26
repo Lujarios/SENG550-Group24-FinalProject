@@ -1,4 +1,4 @@
-# Direct dependencies only (Python 3.11+). Install with:  pip install -r requirements.txt
+# Direct dependencies only (Python 3.10+). Install with:  pip install -r requirements.txt
 numpy>=2.0
 pandas>=2.2
 scikit-learn>=1.5
@@ -9,3 +9,5 @@ PyYAML>=6.0
 requests>=2.32
 matplotlib>=3.9
 psutil>=6.0          # memory measurements in scalability experiments
+wntr>=1.2            # reads the EPANET network file (L-TOWN.inp)
+networkx>=3.0        # pipe-network distances for leak localization
