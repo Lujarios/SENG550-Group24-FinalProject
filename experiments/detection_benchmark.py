@@ -25,7 +25,7 @@ import pandas as pd
 
 from leakdetect import clean, features, labels
 from leakdetect.config import RESULTS_DIR, TEST_YEAR
-from leakdetect.db import get_engine
+from leakdetect.db import get_engine, init_schema
 from leakdetect.detectors import calibrate_threshold
 from leakdetect.detectors.baseline import ThresholdBaseline
 from leakdetect.detectors.ml import IsolationForestDetector
@@ -85,6 +85,8 @@ def main() -> None:
     args = parser.parse_args()
 
     engine = get_engine() if (args.source == "db" or not args.no_db) else None
+    if engine is not None:
+        init_schema(engine)   # idempotent: creates tables added since the DB was set up
     t0 = time.perf_counter()
     pressures, flows, levels, nodes, links, leaks = load_inputs(args.source, args.freq, engine)
     t_load = time.perf_counter() - t0
