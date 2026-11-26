@@ -1,0 +1,12 @@
+[project]
+name = "leakdetect"
+version = "0.1.0"
+description = "SENG 550 Project #27: Water Distribution Network Leakage Detection using Sensor Data Analytics"
+requires-python = ">=3.11"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
