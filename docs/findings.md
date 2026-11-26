@@ -121,3 +121,23 @@ computed once per day. Identical results (max difference ~1e-11); 2.5× faster o
 hourly data, **6.1× faster on 5-minute data** (13.0 s → 2.1 s for two years). The
 remaining per-sensor solve still grows quickly with sensor count (each sensor is
 predicted from all others): 33 sensors 0.8 s vs 115 sensors 10.5 s (hourly).
+
+## 11. 25M readings, but very little of it shows a leak
+
+**Evidence** (5-min pressure data):
+- Only **3.8%** of 2018 readings fall in the first day after one of the 14 leak
+  onsets (26.8% within the first week). That's the only part that shows "a leak
+  has just started".
+- In the first day of a 2019 leak, the most affected pressure sensor drops by a
+  median of **0.17 m**, about **0.3%** of typical pressure (~47 m). The normal
+  within-day swing is ~**1.7 m**, so a typical leak is ~10× smaller than everyday
+  variation.
+- **6 of the 19** test leaks (slow-growing, incipient) move no sensor by even
+  1 cm in their first day.
+- With 14 example leaks, a supervised classifier isn't realistic. The detectors model
+  *normal* behaviour, and the leaks are only used to set the alarm threshold.
+
+**Lesson.** Big data volume ≠ lots of signal. The volume matters for the
+engineering (ingest, storage, query speed); the detection problem is limited by
+how few, small and slow the leak events are. Beating chance at < 1 false alarm per
+week is meaningful under those conditions.
