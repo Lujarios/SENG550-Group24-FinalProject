@@ -10,14 +10,25 @@ Owner: Luca
 for pressure residual z-scores, mnf_z for the night-flow z-score).
 
 The alarm threshold is the only hyperparameter tuned, by calibrate_threshold():
-it tries candidate thresholds on the TRAINING year (2018) and keeps the one with
-the best event-level F1 there. 2019 is never looked at before the final test.
+it tries candidate thresholds on the TRAINING year (2018) and keeps the LOWEST
+(most sensitive) one whose 2018 false-alarm rate stays within a budget of
+FA_BUDGET_PER_WEEK = 0.25 false alarms per week (about one wasted crew call-out
+a month). 2019 is never looked at before the final test.
+
+Why a false-alarm budget and not "best F1 on 2018": 2018 has only 13 usable
+leaks, so the best-F1 threshold jumped around between settings (CUSUM caught
+12/19 leaks at hourly data but 4/19 at 15-min, only because a different threshold
+won on 2018). False alarms are far more numerous than leaks, so a rate fixed on
+them is a much steadier target. It also matches how a utility would decide:
+"how many false call-outs can we afford?" (docs/findings.md #9)
 """
 
 import numpy as np
 import pandas as pd
 
 from leakdetect.evaluate import evaluate_alarms
+
+FA_BUDGET_PER_WEEK = 0.25
 
 
 class Detector:
@@ -52,10 +63,13 @@ class Detector:
 
 
 def calibrate_threshold(detector: Detector, train_features: pd.DataFrame, train_targets: pd.DataFrame,
-                        period_start, period_end) -> pd.DataFrame:
-    """Pick the threshold with the best 2018 event F1 (ties: fewer false alarms).
+                        period_start, period_end, fa_budget: float = FA_BUDGET_PER_WEEK) -> pd.DataFrame:
+    """Set detector.threshold to the lowest candidate reached by lowering it from the
+    top while 2018 false alarms/week stay <= fa_budget (if even the highest breaks
+    the budget, the highest candidate).
 
-    Returns the full search table (one row per candidate) for the report.
+    Returns the full search table (one row per candidate threshold, with its 2018
+    metrics), saved to results/ so the trade-off can be plotted.
     """
     rows = []
     base_scores = detector.score(train_features)
@@ -65,7 +79,15 @@ def calibrate_threshold(detector: Detector, train_features: pd.DataFrame, train_
         metrics, _, _ = evaluate_alarms(detector.predict(train_features, scores),
                                         train_targets, period_start, period_end)
         rows.append({"threshold": th, **metrics})
-    table = pd.DataFrame(rows)
-    best = table.sort_values(["f1", "false_alarms"], ascending=[False, True]).iloc[0]
-    detector.threshold = float(best["threshold"])
+    # Walk DOWN from the highest threshold and stop just before the budget is broken.
+    # (Simply taking the lowest threshold within budget is unsafe: a very low
+    # threshold can merge alarms into a few huge episodes and look like few false alarms.)
+    table = pd.DataFrame(rows).sort_values("threshold", ascending=False).reset_index(drop=True)
+    chosen = table["threshold"].iloc[0]
+    for row in table.itertuples():
+        if row.false_alarms_per_week > fa_budget:
+            break
+        chosen = row.threshold
+    detector.threshold = float(chosen)
+    table["chosen"] = table["threshold"] == chosen
     return table

@@ -192,9 +192,13 @@ def insert_with_to_sql(engine: Engine, df: pd.DataFrame, table: str) -> None:
 
 
 def truncate_data_tables(engine: Engine) -> None:
-    """Empty all ingested tables (CASCADE follows the foreign keys from network_nodes)."""
+    """Empty all ingested tables (CASCADE follows the foreign keys from network_nodes).
+
+    RESTART IDENTITY resets the SERIAL counter of leak_events, so the leaks always
+    get ids 1..33 in start-time order (otherwise every reload would shift them).
+    """
     with engine.begin() as conn:
-        conn.exec_driver_sql("TRUNCATE network_nodes CASCADE")
+        conn.exec_driver_sql("TRUNCATE network_nodes RESTART IDENTITY CASCADE")
 
 
 def drop_readings_indexes(engine: Engine) -> None:

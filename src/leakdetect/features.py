@@ -96,24 +96,40 @@ def mnf_feature(flows: pd.DataFrame, levels: pd.DataFrame, index: pd.DatetimeInd
 
 # --------------------------------------------------------------------------- pressure
 
-def ridge_fit(A: np.ndarray, y: np.ndarray, alpha: float) -> np.ndarray:
-    """Ridge regression coefficients for centered A and y (no intercept needed).
+def ridge_coefficients(X_ref: np.ndarray, alpha: float) -> np.ndarray:
+    """Ridge coefficients predicting every column of X_ref from all the others.
 
-    Minimizes ||y - A b||^2 + alpha * ||b||^2, solved in closed form:
-    b = (A^T A + alpha I)^-1 A^T y. Pressure sensors are highly correlated with each
-    other; plain least squares then gives large, unstable coefficients that blow up
-    on unusual days. The alpha penalty keeps the coefficients small and stable.
+    X_ref must be centered (column means subtracted), so no intercept is needed.
+    Returns B (n x n) with B[k, j] = weight of sensor k when predicting sensor j and
+    B[j, j] = 0, so the predictions for all sensors are simply X @ B.
+
+    Ridge regression minimizes ||y - A b||^2 + alpha * ||b||^2, with the closed-form
+    solution b = (A^T A + alpha I)^-1 A^T y. Pressure sensors are highly correlated;
+    plain least squares (alpha = 0) then gives large, unstable coefficients that
+    blow up on unusual days. The alpha penalty keeps them small and stable.
+
+    Speed-up: A^T A and A^T y for every sensor j are sub-blocks of ONE matrix
+    G = X^T X (drop row/column j), so G is computed once instead of once per sensor.
     """
-    return np.linalg.solve(A.T @ A + alpha * np.eye(A.shape[1]), A.T @ y)
+    G = X_ref.T @ X_ref
+    n = G.shape[0]
+    B = np.zeros((n, n))
+    for j in range(n):
+        others = [k for k in range(n) if k != j]
+        AtA = G[np.ix_(others, others)]
+        Aty = G[others, j]
+        B[others, j] = np.linalg.solve(AtA + alpha * np.eye(n - 1), Aty)
+    return B
 
 
 def regression_residuals(pressures: pd.DataFrame, ref_days: int = REF_DAYS,
                          alpha: float = RIDGE_ALPHA) -> pd.DataFrame:
     """Rolling 'predict each sensor from the others' z-scores (see module doc).
 
-    For every day d and sensor j:
+    For every day d:
       1. center all sensors by their mean over the reference window [d - ref_days, d)
-      2. fit  p_j ~ sum_k b_k * p_k  (k != j)  with ridge regression on the reference window
+      2. fit, for every sensor j, p_j ~ sum_k b_k * p_k (k != j) with ridge regression
+         on the reference window
       3. residual on day d = actual - predicted
       4. z = residual / std of the fit's residuals on the reference window
     The first ref_days days have no reference and stay NaN.
@@ -121,18 +137,15 @@ def regression_residuals(pressures: pd.DataFrame, ref_days: int = REF_DAYS,
     X = pressures.to_numpy()
     days = pressures.index.normalize()
     z = np.full(X.shape, np.nan)
-    n_sensors = X.shape[1]
 
     for d in days.unique()[ref_days:]:
         ref_rows = (days >= d - pd.Timedelta(days=ref_days)) & (days < d)
         cur_rows = days == d
         mean = X[ref_rows].mean(axis=0)            # centering replaces the intercept
         X_ref, X_cur = X[ref_rows] - mean, X[cur_rows] - mean
-        for j in range(n_sensors):
-            others = [k for k in range(n_sensors) if k != j]
-            coef = ridge_fit(X_ref[:, others], X_ref[:, j], alpha)
-            ref_std = max(np.std(X_ref[:, j] - X_ref[:, others] @ coef), MIN_STD)
-            z[cur_rows, j] = (X_cur[:, j] - X_cur[:, others] @ coef) / ref_std
+        B = ridge_coefficients(X_ref, alpha)
+        ref_std = np.maximum((X_ref - X_ref @ B).std(axis=0), MIN_STD)
+        z[cur_rows] = (X_cur - X_cur @ B) / ref_std
     return pd.DataFrame(z, index=pressures.index, columns=[f"z_{c}" for c in pressures.columns])
 
 

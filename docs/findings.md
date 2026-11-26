@@ -78,7 +78,8 @@ strongest teams used a calibrated hydraulic model.
 
 A trailing 6-hour mean of the z-scores raised CUSUM from 6/19 (chance ~3) to 12/19
 (chance 8.5), with a 7 h median delay and all 9 abrupt leaks found. A 24 h mean was
-too slow for the 7-day window. (VM test, 2018 calibration → 2019 test.)
+too slow for the 7-day window. (VM test, 2018 calibration → 2019 test, measured
+with the earlier best-F1 calibration; see #9.)
 
 ## 7. Data quality: clean because simulated, with one real-looking trap
 
@@ -91,3 +92,32 @@ off, not a sensor fault. A naive "zeros = missing" rule would have deleted real 
 Node `n1` carries both a pressure sensor and an AMR demand meter, as do several
 others. A `sensors` table keyed on the node name would silently merge them, so the
 schema uses a numeric `sensor_id` plus `UNIQUE (sensor_type, element_id)`.
+
+## 9. Tuning on 13 leaks is fragile: calibrate to a false-alarm budget instead
+
+**What happened.** Thresholds were first chosen as "best F1 on 2018". 2018 has only
+13 usable leaks, so the winner jumped around: the same CUSUM caught 12/19 leaks on
+hourly data but 4/19 on 15-minute data, only because a different threshold
+happened to win on 2018.
+
+**Decision.** Calibrate to a **false-alarm budget**: lower the threshold step by
+step from the top while 2018 stays at ≤ 0.25 false alarms/week (≈ one wasted crew
+call-out a month). False alarms are far more numerous than leaks, so the rate is
+a steadier target, and it's how a utility would actually decide. Across 60/30/15-min
+data, CUSUM then stays at 12–14/19 and Isolation Forest at 11–13/19.
+
+**Side lesson.** 2019 always ends up with *more* false alarms than the 2018 budget
+(e.g. CUSUM 0.65/week): 2019 has more simultaneous leaks, so more change overall.
+A budget set on one year is not a guarantee for the next.
+
+**Lesson.** With few positive examples, tune on what you have many of (false alarms),
+not on what you have few of (leaks).
+
+## 10. A 6× speed-up from computing XᵀX once per day
+
+The ridge fits originally built XᵀX separately for each of the 33 sensors every day.
+Every sensor's normal equations are sub-blocks of the *same* XᵀX, so it's now
+computed once per day. Identical results (max difference ~1e-11); 2.5× faster on
+hourly data, **6.1× faster on 5-minute data** (13.0 s → 2.1 s for two years). The
+remaining per-sensor solve still grows quickly with sensor count (each sensor is
+predicted from all others): 33 sensors 0.8 s vs 115 sensors 10.5 s (hourly).

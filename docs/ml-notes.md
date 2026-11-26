@@ -23,7 +23,7 @@ BattLeDIM competition did.
 | Alarm episodes | Alarm timesteps less than 24 h apart are merged into one episode. | One leak should count as one alarm, not hundreds of timesteps. |
 | Normal-behaviour reference | **Rolling**: every feature compares the present with the previous 14 days. | A model fitted once on the leak-free week would see 2019 as abnormal all year (leaks accumulate). A rolling reference turns a new leak into a step change and then adapts to it as the "new normal", as a real utility would after flagging it. |
 | Detectors | Threshold baseline on night flow (required comparison), CUSUM on pressure residuals, Isolation Forest on residual features | All unsupervised → no leak labels needed in training (only 13 usable leaks in 2018). CUSUM accumulates small persistent shifts → suited to incipient leaks. Isolation Forest is a standard multivariate anomaly detector. A supervised classifier was not used: it would mostly memorize 13 events. |
-| Threshold calibration | Each detector's alarm threshold is chosen on **2018 only**: the candidate with the best 2018 event F1 (ties → fewer false alarms). | The only tuned hyperparameter per detector; 2019 is untouched until the final test. |
+| Threshold calibration (revised 2026-11-26) | Each detector's alarm threshold is chosen on **2018 only**: lower it step by step from the top while 2018 stays within a **false-alarm budget of 0.25/week** (≈ one false crew call-out a month). | The only tuned hyperparameter per detector; 2019 is untouched until the final test. First rule was "best 2018 F1", which was unstable with 13 leaks (`findings.md` #9). |
 
 ## Features (`features.py`, hourly by default)
 
@@ -116,3 +116,6 @@ Every item below was reviewed and run by Luca; results were checked against the 
 | `src/leakdetect/detectors/*` | Wrote the interface, calibration and all three detectors. |
 | `src/leakdetect/localize.py` | Wrote the whole module. |
 | `experiments/detection_benchmark.py` | Wrote the whole script. |
+| `experiments/scalability.py`, `experiments/db_experiments.py` | Wrote both scripts. |
+| `src/leakdetect/perf.py`, `src/leakdetect/export.py` | Wrote both modules. |
+| `docs/data-outputs.md`, README run steps | Drafted. |
