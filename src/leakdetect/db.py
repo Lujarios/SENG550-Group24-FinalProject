@@ -17,7 +17,7 @@ from leakdetect.config import REPO_ROOT, SCHEMA_FILE
 
 # Drop order respects foreign keys (children first).
 PROJECT_TABLES = [
-    "alarms", "detection_runs", "leak_flows", "leak_events",
+    "alarm_episodes", "alarms", "detection_runs", "leak_flows", "leak_events",
     "readings", "sensors", "network_links", "network_nodes",
 ]
 

@@ -1,15 +1,23 @@
 """Workstream C: Baseline detector (required comparison point).
 
-Owner: TBD
+Owner: Luca
 
-Simple fixed threshold, e.g. alarm when total inflow (or minimum night flow)
-exceeds the 2018 leak-free mean + k*std. Everything else is compared against this.
+Minimum night flow (MNF) threshold, the standard first check in water utilities:
+between 02:00 and 04:00 almost nobody uses water, so extra water entering the
+network at night is mostly leakage. The score is the night-flow z-score against
+the previous 14 nights (features.mnf_z); alarm when it exceeds a threshold.
+
+One value per day, so it cannot detect a leak faster than the next night, and it
+gives no hint WHERE the leak is (it uses network-level flow only).
 """
 
+import pandas as pd
 
-class ThresholdBaseline:
-    def fit(self, train_df):
-        raise NotImplementedError
+from leakdetect.detectors import Detector
 
-    def score(self, test_df):
-        raise NotImplementedError
+
+class ThresholdBaseline(Detector):
+    name = "threshold_baseline"
+
+    def score(self, features: pd.DataFrame) -> pd.Series:
+        return features["mnf_z"].rename("score")

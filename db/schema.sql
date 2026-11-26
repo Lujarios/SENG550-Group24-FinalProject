@@ -107,3 +107,16 @@ CREATE TABLE IF NOT EXISTS alarms (
     is_alarm  BOOLEAN NOT NULL,
     PRIMARY KEY (run_id, ts)
 );
+
+-- Alarm timesteps merged into episodes (one row = one alarm an operator would see),
+-- with the evaluation outcome and the sensors ranked first for localization.
+CREATE TABLE IF NOT EXISTS alarm_episodes (
+    run_id        INTEGER NOT NULL REFERENCES detection_runs (run_id) ON DELETE CASCADE,
+    episode_id    INTEGER NOT NULL,
+    start_ts      TIMESTAMP NOT NULL,
+    end_ts        TIMESTAMP NOT NULL,
+    outcome       TEXT NOT NULL CHECK (outcome IN ('detection', 'false_alarm')),
+    leak_id       INTEGER REFERENCES leak_events (leak_id),   -- set when outcome = 'detection'
+    top_sensors   TEXT,                                        -- e.g. 'n726,n752,n288'
+    PRIMARY KEY (run_id, episode_id)
+);
