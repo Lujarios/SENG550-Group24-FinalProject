@@ -11,3 +11,4 @@ matplotlib>=3.9
 psutil>=6.0          # memory measurements in scalability experiments
 wntr>=1.2            # reads the EPANET network file (L-TOWN.inp)
 networkx>=3.0        # pipe-network distances for leak localization
+threadpoolctl>=3.0   # single-threaded BLAS for many small matrix solves (features.py)

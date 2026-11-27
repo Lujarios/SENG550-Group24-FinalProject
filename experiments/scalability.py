@@ -59,6 +59,7 @@ def run_pipeline(signals: pd.DataFrame, raw: dict, calibrate: bool = True) -> li
     Returns one record per detector with timings, memory and (if calibrate) metrics.
     Without calibration the thresholds stay at +inf: only the cost is measured.
     """
+    print(f"    building features ({signals.shape[1]} sensors x {len(signals):,} rows)...", flush=True)
     X, t_feat, mem_feat = measure(features.build_features, signals, raw["flow"], raw["level"], raw["tank_area"])
     n_readings = signals.size
     train, test = X[X.index < TEST_START], X[X.index >= TEST_START]
@@ -94,7 +95,7 @@ def run_pipeline(signals: pd.DataFrame, raw: dict, calibrate: bool = True) -> li
     return records
 
 
-def sweep_sensors(raw: dict, quick: bool) -> pd.DataFrame:
+def sweep_sensors(raw: dict, quick: bool, save) -> pd.DataFrame:
     freq = 60
     pressure = clean.resample(raw["pressure"], freq)
     rng = np.random.default_rng(0)
@@ -103,14 +104,16 @@ def sweep_sensors(raw: dict, quick: bool) -> pd.DataFrame:
         cols = sorted(rng.choice(pressure.columns, n, replace=False)) if n < pressure.shape[1] else list(pressure.columns)
         print(f"  sensors={n}", flush=True)
         rows += [dict(r, sensor_set="pressure") for r in run_pipeline(pressure[cols], raw)]
+        save(rows)
     # 115 sensors: pressure + AMR demand meters (renamed so IDs don't collide).
     demand = clean.resample(raw["demand"], freq).add_prefix("amr_")
     print("  sensors=115 (pressure + AMR, runtime only)", flush=True)
     rows += [dict(r, sensor_set="pressure+amr") for r in run_pipeline(pd.concat([pressure, demand], axis=1), raw, calibrate=False)]
+    save(rows)
     return pd.DataFrame(rows)
 
 
-def sweep_frequency(raw: dict, quick: bool) -> pd.DataFrame:
+def sweep_frequency(raw: dict, quick: bool, save) -> pd.DataFrame:
     rows = []
     for freq in ([60, 15] if quick else [60, 30, 15, 5, 1]):
         print(f"  freq={freq} min", flush=True)
@@ -118,10 +121,11 @@ def sweep_frequency(raw: dict, quick: bool) -> pd.DataFrame:
         signals = clean.resample(raw["pressure"], freq)
         recs = run_pipeline(signals, raw, calibrate=not synthetic)
         rows += [dict(r, freq_minutes=freq, synthetic=synthetic) for r in recs]
+        save(rows)
     return pd.DataFrame(rows)
 
 
-def sweep_volume(raw: dict, quick: bool) -> pd.DataFrame:
+def sweep_volume(raw: dict, quick: bool, save) -> pd.DataFrame:
     spans = {"1 month": "2018-02-01", "6 months": "2018-07-01", "1 year": "2019-01-01", "2 years": "2020-01-01"}
     if quick:
         spans = {k: spans[k] for k in ("1 month", "1 year")}
@@ -131,10 +135,11 @@ def sweep_volume(raw: dict, quick: bool) -> pd.DataFrame:
         signals = raw["pressure"][raw["pressure"].index < end]     # 5-min data
         recs = run_pipeline(signals, raw, calibrate=False)
         rows += [dict(r, volume=label) for r in recs]
+        save(rows)
     return pd.DataFrame(rows)
 
 
-def sweep_latency(raw: dict, quick: bool, n_steps: int = 2000) -> pd.DataFrame:
+def sweep_latency(raw: dict, quick: bool, save, n_steps: int = 2000) -> pd.DataFrame:
     """Streaming cost per new 5-min reading of all 33 pressure sensors.
 
     Once a day the ridge model is refitted (cost reported separately as
@@ -177,6 +182,7 @@ def sweep_latency(raw: dict, quick: bool, n_steps: int = 2000) -> pd.DataFrame:
         rows.append({"stage": name, "n_sensors": ref.shape[1], "per_reading_ms": per_step_ms,
                      "max_readings_per_s": 1000 / per_step_ms, "daily_refit_ms": refit_ms})
         print(f"    {name:<17} {per_step_ms:7.3f} ms per new reading (refit once a day: {refit_ms:.1f} ms)", flush=True)
+        save(rows)
     return pd.DataFrame(rows)
 
 
@@ -193,9 +199,11 @@ def main() -> None:
     RESULTS_DIR.mkdir(exist_ok=True)
     for name in args.only:
         print(f"\n== {name} ==", flush=True)
-        table = SWEEPS[name](raw, args.quick)
         out = RESULTS_DIR / f"scalability_{name}{'_quick' if args.quick else ''}.csv"
-        table.to_csv(out, index=False)
+        # Results are written after EVERY configuration, so stopping the script
+        # (Ctrl+C) keeps everything finished so far.
+        save = lambda rows, out=out: pd.DataFrame(rows).to_csv(out, index=False)
+        SWEEPS[name](raw, args.quick, save)
         print(f"  -> {out}")
 
 

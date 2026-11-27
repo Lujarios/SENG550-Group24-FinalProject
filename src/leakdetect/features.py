@@ -27,6 +27,7 @@ import time
 import numpy as np
 import pandas as pd
 from sqlalchemy import Engine, text
+from threadpoolctl import threadpool_limits
 
 from leakdetect.config import NETWORK_FILE
 
@@ -138,14 +139,19 @@ def regression_residuals(pressures: pd.DataFrame, ref_days: int = REF_DAYS,
     days = pressures.index.normalize()
     z = np.full(X.shape, np.nan)
 
-    for d in days.unique()[ref_days:]:
-        ref_rows = (days >= d - pd.Timedelta(days=ref_days)) & (days < d)
-        cur_rows = days == d
-        mean = X[ref_rows].mean(axis=0)            # centering replaces the intercept
-        X_ref, X_cur = X[ref_rows] - mean, X[cur_rows] - mean
-        B = ridge_coefficients(X_ref, alpha)
-        ref_std = np.maximum((X_ref - X_ref @ B).std(axis=0), MIN_STD)
-        z[cur_rows] = (X_cur - X_cur @ B) / ref_std
+    # The matrices here are small (<= ~115 x 115) but there are tens of thousands of
+    # them. A multi-threaded BLAS (numpy's linear-algebra library) spends more time
+    # coordinating threads than computing on such small problems, which made the
+    # 115-sensor run crawl on a many-core laptop. One thread is faster here.
+    with threadpool_limits(limits=1):
+        for d in days.unique()[ref_days:]:
+            ref_rows = (days >= d - pd.Timedelta(days=ref_days)) & (days < d)
+            cur_rows = days == d
+            mean = X[ref_rows].mean(axis=0)            # centering replaces the intercept
+            X_ref, X_cur = X[ref_rows] - mean, X[cur_rows] - mean
+            B = ridge_coefficients(X_ref, alpha)
+            ref_std = np.maximum((X_ref - X_ref @ B).std(axis=0), MIN_STD)
+            z[cur_rows] = (X_cur - X_cur @ B) / ref_std
     return pd.DataFrame(z, index=pressures.index, columns=[f"z_{c}" for c in pressures.columns])
 
 
