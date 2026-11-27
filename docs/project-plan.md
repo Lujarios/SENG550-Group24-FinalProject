@@ -43,17 +43,19 @@ File naming: `GroupNumber_SENG550_ProjectTitle_Demo` (likewise for `Presentation
 
 ## Workstreams
 
-The owners are placeholders. Assign them at the next meeting so each person owns a demoable piece.
+Luca owns all five code workstreams (A–E). Jessica, CJ and Youssef own the visualizations, diagrams and presentation; see the README's "Team handoff" for who builds what from which outputs.
 
 | | Workstream | Files | Key outputs | Owner |
 |---|---|---|---|---|
-| A | Ingestion and storage | `ingest.py`, `db/schema.sql`, `scripts/` | Data in Postgres; COPY vs `to_sql` throughput; long vs wide layout | TBD |
-| B | Cleaning and features | `clean.py`, `features.py`, `labels.py` | Data-quality report (5Vs: veracity); resampling; SQL vs pandas feature timing | TBD |
-| C | Baseline and statistical detectors | `detectors/baseline.py`, `detectors/statistical.py` | Threshold baseline; CUSUM/EWMA/z-score | TBD |
-| D | ML detectors | `detectors/ml.py` | Isolation Forest; supervised classifier | TBD |
-| E | Evaluation and scalability | `evaluate.py`, `experiments/` | P/R/F1, false-alarm rate, detection delay; runtime/memory/latency sweeps and plots | TBD |
+| A | Ingestion and storage | `ingest.py`, `db/schema.sql`, `scripts/` | Data in Postgres; COPY vs `to_sql` throughput; long vs wide layout | Luca |
+| B | Cleaning and features | `clean.py`, `features.py`, `labels.py` | Data-quality report (5Vs: veracity); resampling; SQL vs pandas feature timing | Luca |
+| C | Baseline and statistical detectors | `detectors/baseline.py`, `detectors/statistical.py` | Threshold baseline; CUSUM on residual z-scores | Luca |
+| D | ML detectors | `detectors/ml.py` | Isolation Forest (supervised classifier dropped: only 13 training leaks, see `ml-notes.md`) | Luca |
+| E | Evaluation and scalability | `evaluate.py`, `experiments/` | P/R/F1, false-alarm rate, detection delay; runtime/memory/latency sweeps and plots | Luca |
 
-## Suggested schedule (today is Thu Nov 26)
+## Schedule (set Thu Nov 26)
+
+Status Nov 27: Thu–Mon code targets are done; the remaining work is figures, slides and the Dec 1 submission.
 
 | Day | Target |
 |---|---|
