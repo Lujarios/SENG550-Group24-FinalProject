@@ -30,6 +30,7 @@ experiments/
 notebooks/               exploration only; anything reused goes into src/
 data/raw, data/processed downloaded / generated data (gitignored)
 results/                 experiment outputs (gitignored), see docs/data-outputs.md
+diagrams/                architecture + DB schema figures (scripts/ draws them into docs/figures/)
 docs/                    requirements, plan, method notes, findings, output formats
 ```
 
@@ -65,9 +66,11 @@ python experiments/detection_benchmark.py   # detectors 2018 -> 2019, stores run
 python -m leakdetect.export                 # GeoJSON + CSV for visualization      (~10 s)
 python experiments/scalability.py           # scalability sweeps                   (~15-30 min)
 python experiments/db_experiments.py        # database experiments                 (~10-20 min)
+python diagrams/scripts/make_pipeline_diagram.py   # architecture figure          (~5 s)
+python diagrams/scripts/make_schema_diagram.py     # DB schema figure, reads db/schema.sql (~5 s)
 ```
 
-All outputs land in `results/` (described in [`docs/data-outputs.md`](docs/data-outputs.md)).
+All outputs land in `results/` (figures in `diagrams/docs/figures/`; the rest described in [`docs/data-outputs.md`](docs/data-outputs.md)).
 Add `--quick` to the last two for a fast smoke test, or `--only <name>` to run one part.
 `python -m leakdetect.db --reset` drops and recreates all project tables.
 
