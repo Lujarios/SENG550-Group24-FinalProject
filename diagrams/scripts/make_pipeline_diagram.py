@@ -1,3 +1,8 @@
+"""Draws the pipeline architecture diagram (docs/figures/pipeline_architecture.png).
+
+Owner: Youssef
+"""
+
 from __future__ import annotations
 
 import argparse
