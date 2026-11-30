@@ -1,0 +1,10 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[0,65]},"properties":{"node_id":"R1","node_type":"reservoir","elevation_m":70}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[30,30]},"properties":{"node_id":"n1","node_type":"junction","elevation_m":12}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[140,40]},"properties":{"node_id":"n2","node_type":"junction","elevation_m":13}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[180,100]},"properties":{"node_id":"n3","node_type":"junction","elevation_m":18}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[110,130]},"properties":{"node_id":"T1","node_type":"tank","elevation_m":20}}
+  ]
+}
