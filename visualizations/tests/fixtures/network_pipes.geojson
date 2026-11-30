@@ -1,0 +1,9 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","geometry":{"type":"LineString","coordinates":[[0,65],[30,30]]},"properties":{"link_id":"PUMP_1","link_type":"pump","start_node":"R1","end_node":"n1","length_m":null,"diameter_m":null,"leak_ids":null}},
+    {"type":"Feature","geometry":{"type":"LineString","coordinates":[[30,30],[140,40]]},"properties":{"link_id":"p1","link_type":"pipe","start_node":"n1","end_node":"n2","length_m":100,"diameter_m":0.2,"leak_ids":"2,3,4"}},
+    {"type":"Feature","geometry":{"type":"LineString","coordinates":[[140,40],[180,100]]},"properties":{"link_id":"p2","link_type":"pipe","start_node":"n2","end_node":"n3","length_m":100,"diameter_m":0.2,"leak_ids":"1"}},
+    {"type":"Feature","geometry":{"type":"LineString","coordinates":[[140,40],[110,130]]},"properties":{"link_id":"p3","link_type":"pipe","start_node":"n2","end_node":"T1","length_m":100,"diameter_m":0.2,"leak_ids":"5"}}
+  ]
+}
