@@ -1,0 +1,9 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[30,30]},"properties":{"sensor_id":1,"sensor_type":"pressure","element_id":"n1","node_id":"n1","link_id":null,"unit":"m"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[180,100]},"properties":{"sensor_id":2,"sensor_type":"pressure","element_id":"n3","node_id":"n3","link_id":null,"unit":"m"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[15,47.5]},"properties":{"sensor_id":3,"sensor_type":"flow","element_id":"PUMP_1","node_id":null,"link_id":"PUMP_1","unit":"m3/h"}},
+    {"type":"Feature","geometry":{"type":"Point","coordinates":[110,130]},"properties":{"sensor_id":4,"sensor_type":"level","element_id":"T1","node_id":"T1","link_id":null,"unit":"m"}}
+  ]
+}
