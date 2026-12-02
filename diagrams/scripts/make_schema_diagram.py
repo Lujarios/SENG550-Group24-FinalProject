@@ -103,7 +103,7 @@ DIAGRAM_COLUMNS = [
 ]
 SAME_COLUMN_SIDE = {0: "right", 1: "right", 2: "left"}
 
-BOX_W = 3.3      
+BOX_W = 3.6      
 HEADER_H = 0.44  
 ROW_H = 0.30    
 GAP_X = 1.9      

@@ -183,7 +183,7 @@ def plot_memory(results_dir: Path, out_dir: Path, formats: list[str]) -> list[Pa
     peak_mem_mb is the extra process memory (RSS, in MB) seen while a stage ran, the highest
     of the feature, fit and score stages. Feature building dominates, so the two detectors
     often have identical values and their lines overlap. Values of a few MB are noisy
-    because memory is sampled every 5 ms.
+    because memory is sampled every 20 ms.
     """
     sensors = load_sensor_sweep(results_dir)
     freq = load_frequency_sweep(results_dir)
@@ -205,7 +205,7 @@ def plot_memory(results_dir: Path, out_dir: Path, formats: list[str]) -> list[Pa
     detectors_first_legend(axes[0], loc="upper left", fontsize=9)
     fig.suptitle("Peak memory in the scalability experiments (overlapping lines = identical values)", y=1.02)
     fig.tight_layout()
-    fig.text(0.5, -0.04, "Single run per point. Values of a few MB are noisy (memory sampled every 5 ms): "
+    fig.text(0.5, -0.04, "Single run per point. Values of a few MB are noisy (memory sampled every 20 ms): "
              "read trends, not single points.", ha="center", fontsize=9)
     return save_figure(fig, out_dir, "scalability_memory", formats)
 

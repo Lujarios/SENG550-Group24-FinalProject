@@ -67,7 +67,7 @@ decimals; halves round up (26.25 is shown as 26.3).
   are close or identical.
 - Hollow points (1-minute data interpolated from 5-minute data, and 115 sensors that add
   AMR demand meters) were measured on different data and are not joined to the trend.
-- Memory below a few MB is noisy (it is sampled every 5 ms).
+- Memory below a few MB is noisy (it is sampled every 20 ms).
 - Detection memory (`tracemalloc`) and scalability memory (process RSS) are different
   measurements and are never shown together.
 - **Database** timings are from one machine. "Indexes off" switches index, bitmap and
