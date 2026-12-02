@@ -33,7 +33,8 @@ python -m leakdetect.db
 
 ---
 
-## Part 0: Project overview
+## Part 0: Project overview 
+### Chosen topic: \#27: Water distribution network leak detection
 
 - **Goal:** a time-series pipeline that loads water-network sensor data into PostgreSQL, detects leaks with a baseline, a statistical method and a machine-learning method, and measures detection quality, false alarms, latency and scalability.
 - **Data:** BattLeDIM 2020 (L-Town). Two years of 5-minute SCADA data (33 pressure sensors, 3 flow sensors, 1 tank level, 82 AMR demand meters), about 25M readings, with labelled leaks. We train on 2018 and test on 2019.
