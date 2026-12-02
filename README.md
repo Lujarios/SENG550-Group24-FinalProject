@@ -95,7 +95,8 @@ docs/                    requirements, plan, method notes, findings, output form
 
 Key docs: [`docs/ml-notes.md`](docs/ml-notes.md) (methods and why),
 [`docs/findings.md`](docs/findings.md) (lessons learned, with evidence),
-[`docs/data-outputs.md`](docs/data-outputs.md) (every output file and table).
+[`docs/data-outputs.md`](docs/data-outputs.md) (every output file and table),
+[`docs/results-charts.md`](docs/results-charts.md) (results figures and how to read them).
 
 ## Setup
 
@@ -127,6 +128,7 @@ python experiments/scalability.py           # scalability sweeps                
 python experiments/db_experiments.py        # database experiments                 (~10-20 min)
 python diagrams/scripts/make_pipeline_diagram.py   # architecture figure          (~5 s)
 python diagrams/scripts/make_schema_diagram.py     # DB schema figure, reads db/schema.sql (~5 s)
+python scripts/plot_results.py               # results charts + tables -> docs/figures, docs/tables (~20 s)
 ```
 
 All outputs land in `results/` (figures in `diagrams/docs/figures/`; the rest described in [`docs/data-outputs.md`](docs/data-outputs.md)).
