@@ -146,11 +146,13 @@ performance and scalability evaluation.
 
 ## Submission and demo
 
-**Demo ZIP (due Tue Dec 1, 11:59 PM, one per group on D2L).** Built from the
-committed code, so `.venv`, `.env`, raw data and `results/` stay out:
+**Demo ZIP (due Tue Dec 1, 11:59 PM, one per group on D2L).** The committed code
+plus the `results/` outputs from the full run (so the saved results can be shown
+without re-running the long experiments). `.venv`, `.env` and raw data stay out:
 
 ```bash
 git archive --format=zip -o 24_SENG550_WaterLeakageDetection_Demo.zip HEAD
+python -c "import zipfile,pathlib; z=zipfile.ZipFile('24_SENG550_WaterLeakageDetection_Demo.zip','a',zipfile.ZIP_DEFLATED); [z.write(p) for p in pathlib.Path('results').iterdir() if p.is_file() and p.name!='.gitkeep']"
 ```
 
 **In-person demo (Wed Dec 2, ENA 305).** Run order, commands and talking points for
