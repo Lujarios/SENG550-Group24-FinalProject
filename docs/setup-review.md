@@ -10,7 +10,7 @@ The first project setup (shared as `water-leakage-detection.zip`) was reviewed w
 | DB credentials in `.env` (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) | Same variable names, so an existing `.env` still works |
 | `database/connection.py` connection test | Same approach in `src/leakdetect/db.py`, now reusable (`get_engine()`) and able to create the schema (`--init`) |
 | Tables for sensors and readings with time indexes | Kept the idea: `sensors` + `readings` with time indexing |
-| Folders for data, experiments, notebooks, results and an ETL / anomaly-detection / scalability split | Same split, mapped to owned workstreams |
+| Folders for data, experiments, notebooks, results and an ETL / anomaly-detection / scalability split | Same split, mapped to the pipeline modules |
 | `.gitignore` excluding `.venv`, `.env`, generated data and results | Kept, extended |
 
 ## What changed and why
@@ -22,7 +22,7 @@ The first project setup (shared as `water-leakage-detection.zip`) was reviewed w
 | Indexes | B-tree on `timestamp`, plus `(sensor_id, timestamp)` | PK `(sensor_id, ts)` + BRIN on `ts` | BRIN suits append-only time series; index choice becomes a benchmarked experiment. |
 | Results tracking | (none) | `detection_runs` + `alarms` tables | Every reported number traces back to a run (reproducibility). |
 | `requirements.txt` | Full `pip freeze` (~120 packages, UTF-16 encoded, Windows-only and Jupyter packages) | Short list of direct dependencies, UTF-8 | UTF-16 can break `pip install -r`; `pywinpty` fails on macOS/Linux; a short list is easier to maintain. |
-| Layout | `src/*.py` scripts + `database/` | Installable package `src/leakdetect/` + `db/schema.sql` | Modules import each other cleanly; each module has a named owner for the demo. |
+| Layout | `src/*.py` scripts + `database/` | Installable package `src/leakdetect/` + `db/schema.sql` | Modules import each other cleanly and map to the pipeline stages. |
 | `query.sql` | Duplicate of `schema.sql` | Removed | Duplicate. |
 | `.venv/` inside the zip | Included (~230 MB) | Never committed | Environments are machine-specific; everyone runs `pip install -r requirements.txt`. |
 

@@ -1,7 +1,4 @@
-"""Draws the database schema diagram from db/schema.sql (docs/figures/db_schema.png).
-
-Owner: Youssef
-"""
+"""Draws the database schema diagram from db/schema.sql (docs/figures/db_schema.png)."""
 
 from __future__ import annotations
 

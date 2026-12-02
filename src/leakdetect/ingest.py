@@ -1,22 +1,12 @@
-"""Workstream A: Ingestion. Load the raw BattLeDIM files into PostgreSQL.
+"""Load the raw BattLeDIM files into PostgreSQL.
 
-Owner: Luca
-
-Every run is a FULL RELOAD: the data tables are emptied first, then loaded in
-foreign-key order:
-
-    network_nodes, network_links   <- L-TOWN.inp (via WNTR)
-    sensors                        <- dataset_configuration.yaml + network coordinates
-    leak_events                    <- dataset_configuration.yaml
-    leak_flows                     <- {year}_Leakages.csv (non-zero values only)
-    readings                       <- {year}_SCADA_*.csv, wide -> long, bulk COPY
-
-Raw file format (checked by hand, see docs/ml-notes.md): ';' delimiter, ','
-decimal separator, 'YYYY-MM-DD HH:MM:SS' timestamps, CRLF line endings, a
-'Timestamp' column followed by one column per sensor (element ID).
+Each run is a full reload: tables are emptied, then filled in foreign-key order
+(network -> sensors -> leaks -> leak flows -> readings). The SCADA CSVs are wide
+(one column per sensor), so they're melted to long format and bulk-loaded with COPY.
+Indexes are dropped before the load and rebuilt after, which is much faster.
 
 Usage:
-    python -m leakdetect.ingest                       # both years, everything
+    python -m leakdetect.ingest                       # both years
     python -m leakdetect.ingest --years 2018          # one year
     python -m leakdetect.ingest --until 2018-02-01    # small subset for testing
 """

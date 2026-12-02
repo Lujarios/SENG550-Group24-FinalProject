@@ -1,24 +1,14 @@
-"""Workstream E: Event-level detection metrics.
+"""Event-level detection metrics.
 
-Owner: Luca
+  1. Alarm time steps are merged into episodes (a gap over 24 h starts a new one).
+  2. A leak counts as detected if an episode starts within 7 days of the leak start.
+  3. Every other episode is a false alarm, including repeat alarms for a leak that
+     was already found.
+  4. Delay = episode start - leak start.
 
-Scoring rules (see docs/ml-notes.md and docs/findings.md):
-  1. Alarm timesteps are merged into EPISODES: a new episode starts when the gap
-     since the previous alarm timestep is longer than `merge_gap` (24 h).
-  2. Each target leak has a DETECTION WINDOW [start_ts, start_ts + window_days]
-     (cut at end_ts if the leak is repaired sooner). Primary metric: 7 days.
-     window_days=None uses the whole leak lifetime [start_ts, end_ts], like the
-     BattLeDIM competition. We report it only as a secondary number: 95% of 2019
-     lies inside some leak's lifetime, so even random alarms score ~16/19 with it.
-  3. Episodes are processed in time order. An episode DETECTS a leak if it starts
-     inside that leak's window and the leak is not yet detected. If several
-     undetected leaks qualify, the most recently started one is credited.
-  4. Every other episode is a FALSE ALARM, including a second episode for a leak
-     that was already detected (an operator would send a crew a second time).
-  5. Detection delay = start of the detecting episode - leak start.
-
-To show what is achievable by luck, chance_detections() places the same number
-of alarm episodes at random times and scores them with the same rules.
+chance_detections() drops the same number of episodes at random times and scores
+them the same way, so we can see what luck alone would get. The whole-leak-lifetime
+window is reported too, but only as a secondary number: random alarms score ~16/19 on it.
 """
 
 import numpy as np

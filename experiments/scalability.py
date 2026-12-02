@@ -1,26 +1,16 @@
-"""Workstream E: Scalability of the detection pipeline (computation only, no DB).
+"""Scalability sweeps for the detection pipeline (no database involved).
 
-Owner: Luca
-
-Each sweep runs the same pipeline as detection_benchmark.py (features -> fit ->
-calibrate on 2018 -> score 2019) while changing ONE thing, and records runtime,
-throughput (sensor readings processed per second), peak memory (psutil, see
-leakdetect.perf) and, where it is meaningful, detection quality.
-
-  sensors    5 / 10 / 20 / 33 pressure sensors (random subsets, fixed seed), plus
-             33 pressure + 82 AMR demand meters = 115 (runtime only: AMR demand is
-             not a pressure signal, so quality is not comparable)
-  frequency  60 / 30 / 15 / 5 min, plus 1 min by SYNTHETIC upsampling (linear
-             interpolation, adds rows but no information; runtime only)
-  volume     1 month / 6 months / 1 year / 2 years of 5-min data (runtime only)
-  latency    per-new-reading cost in a streaming setting: given today's fitted
-             model, how long to turn ONE new 5-min reading of all sensors into
-             alarm decisions
+Runs the same pipeline as detection_benchmark.py while changing one thing at a time,
+and records runtime, throughput and peak memory:
+  sensors    5 / 10 / 20 / 33 pressure sensors, plus 115 with the AMR demand meters
+  frequency  60 / 30 / 15 / 5 min, plus 1 min by interpolation (runtime only)
+  volume     1 month to 2 years of 5-min data
+  latency    time to process one new reading from all sensors
 
 Usage:
-    python experiments/scalability.py                       # all sweeps (full; ~15-30 min)
+    python experiments/scalability.py                  # all sweeps (~15-30 min)
     python experiments/scalability.py --only sensors latency
-    python experiments/scalability.py --quick               # smaller grids (VM / smoke test)
+    python experiments/scalability.py --quick          # smaller grids
 Output: results/scalability_<sweep>.csv
 """
 

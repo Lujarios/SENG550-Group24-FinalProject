@@ -1,16 +1,8 @@
-"""Workstream B: Loading, data quality (Veracity) and resampling.
+"""Load sensor data, check its quality, and resample it.
 
-Owner: Luca
-
-Data is handled as WIDE frames: a DatetimeIndex 'ts' and one column per sensor
-(element ID, e.g. 'n1'). Three ways to get one:
-  * load_wide_from_db   - pull raw 5-min readings from PostgreSQL, pivot in pandas
-  * resample_sql        - let PostgreSQL aggregate to N-minute bins first (date_bin)
-  * load_wide_from_csv  - read the raw CSVs directly (fast, no DB; used in sweeps)
-
-Handling policy (documented in docs/ml-notes.md): gaps of up to 30 minutes are
-linearly interpolated, longer gaps stay NaN. The BattLeDIM files turned out to have
-no gaps at all, but the pipeline does not assume that.
+Data comes back as a wide frame (timestamp index, one column per sensor), either
+from PostgreSQL (raw rows pivoted in pandas, or binned in SQL with date_bin) or
+straight from the CSVs. Gaps up to 30 min are interpolated; longer gaps stay NaN.
 
 Usage:
     python -m leakdetect.clean          # writes results/data_quality.csv

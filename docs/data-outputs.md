@@ -1,11 +1,11 @@
 # Data outputs for visualization
 
-Owner: Luca. Everything here is produced by the pipeline (see README "Run everything").
+Everything here is produced by the pipeline (see README "Run everything").
 You can build plots from **either** the CSV/GeoJSON files in `results/` **or** the
 PostgreSQL tables; both hold the same data.
 
 > **`results/` is not in git** (it's gitignored). Get it by running the pipeline, or
-> ask Luca for a zipped copy of the folder.
+> use a zipped copy of the folder from the full run.
 
 ## Read this first
 

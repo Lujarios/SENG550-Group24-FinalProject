@@ -33,7 +33,7 @@ python -m venv .venv
 
 ## Input data
 
-Use Luca’s full exports in `results/`. See [the pipeline output specification](../docs/data-outputs.md) for column definitions and export conventions. GeoJSON inputs are FeatureCollections. The map uses local Cartesian EPANET x/y coordinates with equal axis scaling. Exported timestamps are local network time without a time-zone offset. The CSVs use a space between date and time, and the GeoJSON export uses `T`.
+Use the full pipeline exports in `results/`. See [the pipeline output specification](../docs/data-outputs.md) for column definitions and export conventions. GeoJSON inputs are FeatureCollections. The map uses local Cartesian EPANET x/y coordinates with equal axis scaling. Exported timestamps are local network time without a time-zone offset. The CSVs use a space between date and time, and the GeoJSON export uses `T`.
 
 | File | Geometry or row type | Expected properties or columns |
 |---|---|---|
@@ -102,7 +102,7 @@ The 13 map tests and 15 timeline tests use deterministic fixtures with the expor
 
 ## Actual data validation
 
-The counts below were verified against Luca’s supplied BattLeDIM experimental run. They describe those exports. The scripts derive counts and plot layers from their inputs.
+The counts below were verified against the full BattLeDIM experimental run. They describe those exports. The scripts derive counts and plot layers from their inputs.
 
 The map inputs contain **785 nodes**, **909 links**, and **119 sensors**, of which **33 are pressure sensors**. In 2019, **19 leaks started** and **four earlier leaks carried over**, for 23 active leakage events.
 

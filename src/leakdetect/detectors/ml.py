@@ -1,21 +1,11 @@
-"""Workstream D: Machine-learning detection with Isolation Forest (scikit-learn).
+"""Isolation Forest detector (scikit-learn).
 
-Owner: Luca
+Isolation Forest isolates points with random splits; unusual points get isolated in
+fewer splits. It's unsupervised, which matters because 2018 only has 14 leaks.
 
-Isolation Forest (Liu et al., 2008) builds random trees that split the data on
-random features at random values. Unusual points are separated ("isolated") in
-fewer splits, so a short average path length = anomalous. It is unsupervised: it
-needs no leak labels, which suits BattLeDIM (only 14 leaks in 2018).
-
-Input per time step: the one-sided features max(0, -z_j) for every pressure
-sensor (pressure drops) and max(0, mnf_z) (extra night flow). One-sided because
-leaks only lower pressure and raise flow; rises (e.g. after a repair) are ignored.
-Score = -score_samples, so higher = more anomalous. The z inputs are already
-smoothed over 6 h in features.py; smooth_steps can smooth the score further
-(default 1 = off, which tested best on top of the feature smoothing).
-
-A supervised classifier was considered and not used: with 14 training leaks and
-a "new leak in the last k days" label, it would mostly learn those 14 events.
+Inputs are one-sided: pressure drops max(0, -z) per sensor and extra night flow
+max(0, mnf_z), since leaks only lower pressure and raise flow. We skipped a
+supervised classifier because with 14 training leaks it would just memorize them.
 """
 
 import numpy as np

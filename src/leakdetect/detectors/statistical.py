@@ -1,22 +1,11 @@
-"""Workstream C: Statistical anomaly detection with CUSUM.
+"""CUSUM detector on the pressure residuals.
 
-Owner: Luca
+CUSUM adds up small deviations over time, so a small but steady pressure drop
+(a slow leak) eventually trips it even if no single reading looks odd.
 
-CUSUM (cumulative sum control chart, Page 1954) adds up small deviations over
-time, so a small but persistent pressure drop (an incipient leak) eventually
-crosses the threshold even if no single reading looks unusual.
-
-Per pressure sensor j, at every time step t:
-    deficit_j(t) = max(0, -z_j(t))                  only pressure DROPS count
-    S_j(t)       = max(0, S_j(t-1) + deficit_j(t) - k)
-Network score = max_j S_j(t). When it exceeds the threshold h an alarm is raised
-and all S_j are reset to 0 (standard CUSUM restart). Because the features use a
-rolling reference, the deficit returns to ~0 once the leak is "normal", so the
-alarms stop by themselves after about two weeks.
-
-k is the allowance: deficits below k per step are treated as noise. With
-residual z-scores, k = 2 means we look for drops of roughly 4 standard
-deviations (k is classically half the shift to detect).
+For each sensor:  S(t) = max(0, S(t-1) + max(0, -z(t)) - k)
+The network score is the max over sensors; when it passes h we alarm and reset.
+k is the allowance: drops smaller than k per step are treated as noise.
 """
 
 import numpy as np

@@ -1,16 +1,9 @@
-"""Workstream D/E: Coarse leak localization.
+"""Rough leak localization.
 
-Owner: Luca
-
-Idea: a leak lowers pressure most at the sensors closest to it. So when an alarm
-episode starts, rank the pressure sensors by their pressure deficit at that moment
-(max(0, -z), already 6-hour smoothed; only data up to the alarm is used) and send
-the crew to the top-ranked sensor(s).
-
-Quality = distance along the pipes (not straight-line) from the best of the top-k
-sensors to the true leak pipe, in metres. Computed with Dijkstra's shortest-path
-algorithm on the pipe network (networkx), edges weighted by pipe length. The
-random baseline is the same distance for k sensors picked at random.
+When an alarm starts, rank the pressure sensors by how far their pressure dropped
+(using data up to the alarm only) and point the crew at the top ones. We score it as
+the distance along the pipes (Dijkstra on the network, networkx) from the best of the
+top-k sensors to the real leak pipe, compared with k random sensors.
 """
 
 import networkx as nx

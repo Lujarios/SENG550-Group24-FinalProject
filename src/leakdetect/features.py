@@ -1,25 +1,15 @@
-"""Workstream B: Feature engineering for leak detection.
+"""Features for leak detection.
 
-Owner: Luca
+Many BattLeDIM leaks are never repaired, so "normal" keeps shifting. Every feature
+compares now against a rolling reference of the previous ref_days days: a new leak
+shows up as a step change, then fades back to ~0 once it becomes the new normal.
 
-Leaks are never repaired in much of BattLeDIM, so "normal" keeps changing. Every
-feature here therefore compares the present with a ROLLING REFERENCE: the
-previous `ref_days` days. A new leak shows up as a step change; once the leak is
-older than `ref_days` it is part of the reference (the "new normal") and the
-feature returns to ~0. See docs/ml-notes.md.
-
-Features (one row per time step, at the chosen measurement frequency):
-  z_<sensor>  pressure residual z-score for each pressure sensor. Each sensor is
-              predicted from all OTHER pressure sensors with a linear (ridge)
-              regression fitted on the reference window, refitted every day. Day-to-day
-              demand changes move all pressures together and cancel out; a leak
-              lowers pressure most near the leak, which the others don't predict.
-              Negative z = pressure lower than expected. Smoothed with a
-              trailing 6-hour mean (SMOOTH_HOURS).
-  mnf_z       minimum-night-flow z-score: net network inflow between 02:00 and
-              04:00 (when demand is lowest, so leak outflow is the largest share)
-              vs. the previous `ref_days` nights. One value per day, available
-              from 04:00 that day. Positive = more water than usual.
+  z_<sensor>  pressure residual z-score. Each pressure sensor is predicted from the
+              others with ridge regression (refit daily). Demand moves all
+              pressures together; a leak drops the nearby ones more. Negative =
+              lower than expected. Smoothed over 6 hours.
+  mnf_z       minimum night flow z-score: network inflow 02:00-04:00 vs the
+              previous nights. One value per day. Positive = more water than usual.
 """
 
 import time

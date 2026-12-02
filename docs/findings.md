@@ -1,4 +1,4 @@
-# Findings and lessons learned (Luca: workstreams A–E)
+# Findings and lessons learned
 
 A running log of things we learned along the way. Each has the evidence and why it
 matters. Meant as raw material for the presentation/report. Numbers come from the

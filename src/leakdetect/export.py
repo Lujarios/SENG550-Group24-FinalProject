@@ -1,18 +1,8 @@
-"""Workstream E: Export network, sensor and leak data for the visualization teammates.
+"""Export the network, sensors and leaks as GeoJSON/CSV for the figures.
 
-Owner: Luca
-
-Reads the tables filled by ingest.py and writes, to results/:
-  network_nodes.geojson   Point per node (junction / reservoir / tank)
-  network_pipes.geojson   LineString per link (pipe / pump / valve), start -> end node
-  sensors.geojson         Point per sensor (pressure / flow / level / demand)
-  leaks.geojson           LineString per leak pipe with the leak's properties
-  leak_events.csv         the 33 leaks (same as the leak_events table)
-  leak_flows_hourly.csv   leak outflow per leaking pipe, hourly mean (m3/h)
-
-IMPORTANT: coordinates are the LOCAL units of the EPANET model (L-TOWN.inp), not
-longitude/latitude. Plot them as plain x/y (equal aspect ratio). See
-docs/data-outputs.md for every field.
+Writes network_nodes, network_pipes, sensors and leaks (.geojson) plus
+leak_events.csv and leak_flows_hourly.csv to results/. Coordinates are the EPANET
+model's local x/y units, not lat/long. Field list: docs/data-outputs.md.
 
 Usage:
     python -m leakdetect.export

@@ -1,13 +1,8 @@
 """Timing and memory measurement for the scalability experiments.
 
-Owner: Luca
-
-measure(fn, ...) runs fn once and returns (result, seconds, peak_mb), where
-peak_mb is the highest process memory (RSS, via psutil) seen while fn ran, minus
-the memory in use just before it started. RSS is sampled every 20 ms in a
-background thread, so very short spikes can be missed; for stages that take
-seconds this is accurate enough. (Sampling much more often makes the sampler
-thread compete with the measured code for Python's interpreter lock.)
+measure(fn) runs fn once and returns (result, seconds, peak_mb). Peak memory is the
+process RSS (psutil) sampled every 20 ms in a background thread, minus what was in
+use before. Very short spikes can be missed, which is fine for stages that take seconds.
 """
 
 import threading

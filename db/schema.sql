@@ -1,6 +1,5 @@
 -- SENG 550 Project #27: Water Leakage Detection
 -- PostgreSQL schema for the BattLeDIM (L-Town) dataset.
--- Owner: Luca
 --
 -- Design notes
 --  * readings is stored in LONG format (one row per sensor per timestamp) so the

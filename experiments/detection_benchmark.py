@@ -1,20 +1,13 @@
-"""Workstream E: Compare all detectors, calibrated on 2018 and tested on 2019.
+"""Compare the three detectors: calibrate on 2018, test on 2019.
 
-Owner: Luca
-
-Steps:
-  1. Load pressure / flow / tank level data (from PostgreSQL by default).
-  2. Build features (features.build_features).
-  3. For each detector: fit on 2018, calibrate the alarm threshold on 2018 (best
-     2018 event F1), score 2019, evaluate (7-day window + chance level + whole-
-     lifetime window), localize every detected leak.
-  4. Store each run in detection_runs / alarms / alarm_episodes and write CSVs
-     to results/ for the visualization teammates (see docs/data-outputs.md).
+Loads the data, builds features, then for each detector fits and calibrates on 2018,
+scores 2019, evaluates it (7-day window plus chance level) and localizes each detected
+leak. Runs are saved to the database and to CSVs in results/.
 
 Usage:
     python experiments/detection_benchmark.py                  # data from PostgreSQL
     python experiments/detection_benchmark.py --source csv     # straight from the CSVs
-    python experiments/detection_benchmark.py --no-db          # don't write runs to the DB
+    python experiments/detection_benchmark.py --no-db          # don't save runs to the DB
 """
 
 import argparse

@@ -1,26 +1,13 @@
-"""Leak detectors with one shared interface, so evaluation treats them all the same.
+"""Shared detector interface and threshold calibration.
 
-Owner: Luca
+Every detector has fit(train), score(features) (higher = more leak-like) and
+predict(features), so evaluation treats them all the same way.
 
-    det.fit(train_features)      learn anything the method needs from 2018
-    det.score(features)          pd.Series of anomaly scores (higher = more leak-like)
-    det.predict(features)        pd.Series of booleans: score > det.threshold
-
-`features` is the frame from leakdetect.features.build_features (columns z_<sensor>
-for pressure residual z-scores, mnf_z for the night-flow z-score).
-
-The alarm threshold is the only hyperparameter tuned, by calibrate_threshold():
-it tries candidate thresholds on the TRAINING year (2018) and keeps the LOWEST
-(most sensitive) one whose 2018 false-alarm rate stays within a budget of
-FA_BUDGET_PER_WEEK = 0.25 false alarms per week (about one wasted crew call-out
-a month). 2019 is never looked at before the final test.
-
-Why a false-alarm budget and not "best F1 on 2018": 2018 has only 13 usable
-leaks, so the best-F1 threshold jumped around between settings (CUSUM caught
-12/19 leaks at hourly data but 4/19 at 15-min, only because a different threshold
-won on 2018). False alarms are far more numerous than leaks, so a rate fixed on
-them is a much steadier target. It also matches how a utility would decide:
-"how many false call-outs can we afford?" (docs/findings.md #9)
+The alarm threshold is the only tuned parameter. calibrate_threshold() picks the
+most sensitive threshold that keeps 2018 under FA_BUDGET_PER_WEEK = 0.25 false
+alarms per week (about one wasted crew call-out a month). We tried "best F1 on
+2018" first, but with only 13 usable leaks it was unstable; a false-alarm budget
+is steadier and is how a utility would think about it. 2019 is only used for testing.
 """
 
 import numpy as np

@@ -4,17 +4,10 @@ SENG 550 (Scalable Data Analytics), Fall 2026, Final Group Project #27.
 
 We build a time-series pipeline for the **BattLeDIM 2020 L-Town** benchmark (SCADA pressure, flow, tank level and AMR demand at 5-minute intervals, with labelled leak events for 2018–2019). It loads the data into **PostgreSQL**, detects leaks with a baseline, statistical methods and machine-learning methods, and evaluates detection quality, false-alarm rate, latency and scalability.
 
-See [`docs/project-plan.md`](docs/project-plan.md) for the requirements breakdown, workstreams and deadlines.
+Team: Jessica, Luca, Youssef, CJ (Group 24).
 
-## Project status (Nov 27)
-
-**Code: complete.** Ingest, cleaning, features, the three detectors, evaluation,
-localization, scalability sweeps and database experiments all run end to end, and
-`results/` holds a full run (detection on Nov 26, scalability + DB on Nov 27).
-
-**Still to do (teammates):** figures, diagrams and slides from the outputs below
-(see [Team handoff](#team-handoff)). **Then:** freeze `main`, build the demo ZIP and
-submit by **Tue Dec 1, 11:59 PM** (see [Submission and demo](#submission-and-demo)).
+For the in-person demo, follow [`docs/demo-walkthrough.md`](docs/demo-walkthrough.md).
+The requirements breakdown is in [`docs/project-plan.md`](docs/project-plan.md).
 
 ## How the pipeline works
 
@@ -69,27 +62,29 @@ From `results/detection_metrics.csv`:
 
 ```
 db/schema.sql            PostgreSQL schema (network, sensors, readings, leaks, detection runs/alarms)
-scripts/                 one-off utilities (dataset download)
+scripts/                 dataset download; plot_results.py + results_charts/ (results figures and tables)
 src/leakdetect/          the pipeline package
   config.py              shared paths and settings
   db.py                  connection + schema init/reset
-  ingest.py              raw CSV + network -> PostgreSQL (bulk COPY)      (Workstream A)
-  clean.py               loading, data-quality report, resampling          (B)
-  features.py            rolling-reference residual features              (B)
+  ingest.py              raw CSV + network -> PostgreSQL (bulk COPY)
+  clean.py               loading, data-quality report, resampling
+  features.py            rolling-reference residual features
   labels.py              leak events -> evaluation targets
-  detectors/             threshold baseline, CUSUM, Isolation Forest       (C, D)
-  localize.py            rank sensors at an alarm, pipe distance to leak   (D)
-  evaluate.py            event-level metrics, chance level, run storage    (E)
-  export.py              GeoJSON/CSV exports for visualization             (E)
-  perf.py                runtime + memory measurement                      (E)
+  detectors/             threshold baseline, CUSUM, Isolation Forest
+  localize.py            rank sensors at an alarm, pipe distance to leak
+  evaluate.py            event-level metrics, chance level, run storage
+  export.py              GeoJSON/CSV exports for visualization
+  perf.py                runtime + memory measurement
 experiments/
-  detection_benchmark.py calibrate on 2018, test on 2019, all detectors    (E)
-  scalability.py         sensors / frequency / volume / latency sweeps     (E)
-  db_experiments.py      COPY vs to_sql, indexes, long vs wide, SQL vs pandas (E)
+  detection_benchmark.py calibrate on 2018, test on 2019, all detectors
+  scalability.py         sensors / frequency / volume / latency sweeps
+  db_experiments.py      COPY vs to_sql, indexes, long vs wide, SQL vs pandas
 notebooks/               exploration only; anything reused goes into src/
 data/raw, data/processed downloaded / generated data (gitignored)
 results/                 experiment outputs (gitignored), see docs/data-outputs.md
-diagrams/                architecture + DB schema figures (scripts/ draws them into docs/figures/)
+diagrams/                architecture + DB schema figures (scripts/ draws them into diagrams/docs/figures/)
+visualizations/          network map and alarm timeline figures (see visualizations/README.md)
+tests/                   tests for the results charts
 docs/                    requirements, plan, method notes, findings, output formats
 ```
 
@@ -131,7 +126,7 @@ python diagrams/scripts/make_schema_diagram.py     # DB schema figure, reads db/
 python scripts/plot_results.py               # results charts + tables -> docs/figures, docs/tables (~20 s)
 ```
 
-All outputs land in `results/` (figures in `diagrams/docs/figures/`; the rest described in [`docs/data-outputs.md`](docs/data-outputs.md)).
+Pipeline outputs land in `results/` (diagrams in `diagrams/docs/figures/`, results charts in `docs/figures/`; the rest described in [`docs/data-outputs.md`](docs/data-outputs.md)).
 Add `--quick` to the last two for a fast smoke test, or `--only <name>` to run one part.
 `python -m leakdetect.db --reset` drops and recreates all project tables.
 
@@ -143,19 +138,7 @@ Add `--quick` to the last two for a fast smoke test, or `--only <name>` to run o
 
 Main libraries: pandas, NumPy, scikit-learn (Isolation Forest), WNTR (reads the EPANET network), NetworkX (pipe distances), SQLAlchemy + psycopg (PostgreSQL), psutil.
 
-## Team handoff
-
-`results/` is **not in git**. Get the zipped folder from Luca (or run the pipeline).
-Every file and column is described in [`docs/data-outputs.md`](docs/data-outputs.md);
-read its "Read this first" box before plotting (coordinates are network units, not
-lat/long; use the files without `_quick`). Put finished figures in `docs/figures/`
-on your own branch and open a PR into `main`.
-
-| Who | Deliverable | Inputs |
-|---|---|---|
-| Jessica | Network map: pipes, sensors, 2019 leak pipes. Alarm timeline: each detector's alarm episodes against the true leak periods. | `network_pipes.geojson`, `network_nodes.geojson`, `sensors.geojson`, `leaks.geojson`; `alarm_episodes.csv`, `leak_events.csv` (2019 rows) |
-| CJ | Detector comparison chart (with `chance_detected` as a reference mark) and table. Scalability plots: runtime / memory vs sensor count, frequency and data size. Database charts: COPY vs `to_sql`, indexes on/off, long vs wide. | `detection_metrics.csv`; `scalability_sensors.csv`, `scalability_frequency.csv`, `scalability_volume.csv`, `scalability_latency.csv`; `db_ingest.csv`, `db_queries.csv`, `db_storage.csv`, `db_sql_vs_pandas.csv` |
-| Youssef | Pipeline / architecture diagram (see [How the pipeline works](#how-the-pipeline-works)), DB schema diagram, first slide outline. | `db/schema.sql`; this README; `docs/findings.md` (lessons learned = talking points); `docs/ml-notes.md` (methods) |
+## Course concepts covered
 
 Concepts from the course this project covers (for the slides and report): ETL pipeline,
 SQL schema design, indexing and query optimization, statistical / ML analytics, and
@@ -163,30 +146,27 @@ performance and scalability evaluation.
 
 ## Submission and demo
 
-**Demo ZIP (due Tue Dec 1, 11:59 PM, one per group on D2L).** Build it from the
-committed code so `.venv`, `.env`, raw data and `results/` stay out:
+**Demo ZIP (due Tue Dec 1, 11:59 PM, one per group on D2L).** Built from the
+committed code, so `.venv`, `.env`, raw data and `results/` stay out:
 
 ```bash
-git checkout main && git pull
 git archive --format=zip -o 24_SENG550_WaterLeakageDetection_Demo.zip HEAD
 ```
 
-**In-person demo (Wed Dec 2, ENA 305).** Each person runs and explains the code they
-own. Luca's run order with PostgreSQL already loaded (skip ingest, it takes minutes):
+**In-person demo (Wed Dec 2, ENA 305).** Run order, commands and talking points for
+each part are in [`docs/demo-walkthrough.md`](docs/demo-walkthrough.md).
 
-```bash
-python -m leakdetect.clean                          # data quality
-python experiments/detection_benchmark.py           # 2018 → 2019, prints the comparison
-python experiments/scalability.py --quick           # smaller sweep grids
-python experiments/db_experiments.py --quick        # COPY vs to_sql, indexes, long vs wide
-```
+## AI use and external resources
 
-The report (IEEE PDF), slides (PPTX) and recorded video are due Fri Dec 4. Each
-person's contribution statement includes their AI use; Luca's log is at the end of
-`docs/ml-notes.md`.
+Claude (Anthropic), through the Claude desktop app, was used in aid of project and code
+creation, but the processes and methodologies were of the students' own design, and all
+code was validated for both understanding and correctness.
 
-## Team workflow
+It helped write and debug code across the pipeline (ingestion, cleaning and features,
+the detectors, evaluation and localization, the scalability and database experiments),
+the figure and diagram scripts, and the documentation. We checked its output by running
+every step on the real data, comparing results with the raw files and by hand, and with
+the test suites in `tests/` and `visualizations/tests/`. Each member's specific AI use
+is described in their individual contribution statement in the report appendix.
 
-* Work on a branch per feature (`feature/network-map`, `feature/results-charts`), open a PR into `main`, and get one teammate to review.
-* Each module lists an **Owner**. You demo and explain the code you own on Dec 2, so write it yourself and understand it.
-* Disclose AI assistance in the commit or PR description as you go. It feeds the AI-use statement in each person's contribution appendix.
+External data and libraries are listed under [Data](#data).

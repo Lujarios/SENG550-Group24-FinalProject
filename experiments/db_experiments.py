@@ -1,24 +1,15 @@
-"""Workstream E: Database experiments (needs the loaded PostgreSQL from leakdetect.ingest).
+"""Database experiments (needs the data already loaded by leakdetect.ingest).
 
-Owner: Luca
-
-  ingest   COPY vs pandas.to_sql (default executemany and method='multi'), for
-           10k / 100k / 1M rows into an empty scratch table without indexes.
-  queries  Typical queries timed WITH the indexes (PK btree + BRIN) and with index
-           use switched off (SET enable_indexscan / bitmapscan / indexonlyscan = off),
-           which forces sequential scans without dropping anything. Each query is
-           run once to warm the cache, then 5 times; the median is reported, plus
-           the scan type PostgreSQL chose (from EXPLAIN).
-  storage  LONG table (readings: one row per sensor per timestamp) vs a WIDE table
-           (one row per timestamp, one REAL column per sensor) holding the same
-           25M values: table and index size, plus a one-sensor query on each.
-  sql_vs_pandas  Hourly averaging and a 24 h moving average computed inside
-           PostgreSQL vs pulling raw rows into pandas and computing there.
+  ingest         COPY vs pandas.to_sql, 10k / 100k / 1M rows
+  queries        common queries with indexes on vs index scans switched off
+                 (median of 5 runs after a warm-up)
+  storage        long readings table vs a wide one-column-per-sensor table
+  sql_vs_pandas  hourly and 24 h moving averages in PostgreSQL vs in pandas
 
 Usage:
     python experiments/db_experiments.py                 # everything (~10-20 min)
     python experiments/db_experiments.py --only queries storage
-    python experiments/db_experiments.py --quick         # smaller sizes (smoke test)
+    python experiments/db_experiments.py --quick         # smaller sizes
 Output: results/db_<experiment>.csv
 """
 

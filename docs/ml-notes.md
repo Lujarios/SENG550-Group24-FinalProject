@@ -1,4 +1,4 @@
-# ML / method notes (Luca: workstreams A–E)
+# ML / method notes
 
 Running log of method choices and why. Feeds the report's Methods section.
 Lessons and surprises (with evidence) are collected separately in `docs/findings.md`.
@@ -92,30 +92,6 @@ has both), so `sensors` uses a SMALLINT surrogate key with `UNIQUE(sensor_type, 
 | Small tables (network, sensors, leaks) via `to_sql` | < 1,000 rows each; speed is irrelevant there. |
 
 Full load of 25,018,560 readings:
-- **Luca's Windows machine** (final numbers): 326 s total; COPY 80k–150k rows/s; PK rebuild 25.9 s.
+- **Windows laptop** (final numbers): 326 s total; COPY 80k–150k rows/s; PK rebuild 25.9 s.
 - VM (2 CPUs, ~3 GB RAM, Postgres 16 via `pgserver`): 140 s; COPY 160k–300k rows/s;
   peak Python memory 0.9 GB; readings = 1.2 GB heap, 2.0 GB with indexes.
-
-## AI-use log
-
-Tool: Claude (Anthropic), used through the Claude app connected to the repo.
-Every item below was reviewed and run by Luca; results were checked against the data.
-
-| File / function | What the AI did |
-|---|---|
-| `docs/ml-notes.md`, `docs/findings.md` | Drafted from options Luca chose and from experiment output. |
-| `pyproject.toml`, `requirements.txt` | Lowered Python to 3.10; added `wntr`, `networkx`. |
-| `db/schema.sql` | Added network tables, `leak_flows`, `alarm_episodes`, sensor location columns; SMALLINT/REAL types. |
-| `src/leakdetect/config.py` | Added dataset paths, leak-free window, sensor file/unit map. |
-| `src/leakdetect/db.py` | Added `DATABASE_URL` override and `reset_schema` / `--reset`. |
-| `src/leakdetect/ingest.py` | Wrote the whole module (readers, leak parser, network/sensor tables, COPY and to_sql loaders, index rebuild, CLI). |
-| `src/leakdetect/clean.py` | Wrote the whole module (DB/CSV loaders, SQL `date_bin` resampling, quality report, gap filling, resampling). |
-| `src/leakdetect/features.py` | Wrote the whole module (net inflow, MNF z-score, ridge residual z-scores, profile residuals, SQL/pandas rolling mean). |
-| `src/leakdetect/labels.py` | Wrote the whole module. |
-| `src/leakdetect/evaluate.py` | Wrote the whole module (episodes, matching, metrics, chance level, `save_run`). |
-| `src/leakdetect/detectors/*` | Wrote the interface, calibration and all three detectors. |
-| `src/leakdetect/localize.py` | Wrote the whole module. |
-| `experiments/detection_benchmark.py` | Wrote the whole script. |
-| `experiments/scalability.py`, `experiments/db_experiments.py` | Wrote both scripts. |
-| `src/leakdetect/perf.py`, `src/leakdetect/export.py` | Wrote both modules. |
-| `docs/data-outputs.md`, README run steps | Drafted. |

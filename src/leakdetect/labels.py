@@ -1,12 +1,8 @@
-"""Ground truth derived from the leak events.
+"""Leak targets for evaluation.
 
-Owner: Luca
-
-A per-timestamp "any leak active" label is useless for BattLeDIM: several leaks
-are never repaired, so it is 1 almost all the time. We evaluate at EVENT level
-instead (see evaluate.py): the targets are the leaks that START inside the
-evaluation period. new_leak_label() gives an optional per-timestamp label
-("a leak started in the last k days") for diagnostics only.
+A per-timestamp "leak active" label is almost always 1 here (some leaks never get
+fixed), so we score at the event level: the targets are leaks that start inside the
+test period. new_leak_label() is only used for diagnostics.
 """
 
 import pandas as pd
